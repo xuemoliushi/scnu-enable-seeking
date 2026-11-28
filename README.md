@@ -11,9 +11,14 @@
    Chrome / Edge 要进扩展详情页打开 **开发者模式**（新版 Chrome 还要打开 **允许用户脚本 / Allow User Scripts**），否则油猴里的脚本一条都不会运行。
 2. 点安装链接，油猴弹出安装页 → 点「安装」：
 
-   - GitHub（原始）：<https://raw.githubusercontent.com/xuemoliushi/scnu-enable-seeking/main/scnu-enable-seeking.user.js>
-   - 国内镜像一：<https://cdn.jsdelivr.net/gh/xuemoliushi/scnu-enable-seeking@main/scnu-enable-seeking.user.js>
-   - 国内镜像二：<https://fastly.jsdelivr.net/gh/xuemoliushi/scnu-enable-seeking@main/scnu-enable-seeking.user.js>
+   - 国内（推荐，快）：<https://cdn.jsdelivr.net/gh/xuemoliushi/scnu-enable-seeking@main/scnu-enable-seeking.user.js>
+   - 国内备用：<https://fastly.jsdelivr.net/gh/xuemoliushi/scnu-enable-seeking@main/scnu-enable-seeking.user.js>
+   - GitHub 原始：<https://raw.githubusercontent.com/xuemoliushi/scnu-enable-seeking/main/scnu-enable-seeking.user.js>
+   - GitHub 原始（强制最新，原始链接偶尔有几分钟 CDN 缓存）：<https://raw.githubusercontent.com/xuemoliushi/scnu-enable-seeking/refs/heads/main/scnu-enable-seeking.user.js>
+
+   > 安装页里 **@version 必须是 1.6.0**。看到 1.5.0 说明拿到的是缓存，换一条链接再点。
+   > 如果点开是下载了一个 `.user.js` 文件：把文件拖进浏览器窗口，或油猴面板 → 实用工具 → 导入。
+   > 如果点开只是显示一堆代码、没有安装页：复制全部内容 → 油猴「添加新脚本」→ 粘贴覆盖 → 保存。
 
 3. 打开任意课程页面并刷新：
    - **视频页** → 右下角出现「视频控制 · 1.6.0」面板，标题按住可拖动；
