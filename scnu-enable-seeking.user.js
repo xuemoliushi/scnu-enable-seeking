@@ -1,19 +1,15 @@
 // ==UserScript==
 // @name         砺儒云 TCPlayer 连续播放与倍速计时
 // @namespace    local.scnu.enable-seeking
-// @version      1.5.0
+// @version      1.6.0
 // @description  独立视频面板、播完连播、意外暂停恢复与上报诊断；对任意校本部署域名与常见视频模块生效。
-// @homepageURL   https://github.com/xuemoliushi/-
-// @supportURL    https://github.com/xuemoliushi/-/issues
-// @downloadURL   https://raw.githubusercontent.com/xuemoliushi/-/main/scnu-enable-seeking.user.js
-// @updateURL     https://raw.githubusercontent.com/xuemoliushi/-/main/scnu-enable-seeking.user.js
-// @match        *://*/mod/fsresource/view.php*
+// @homepageURL   https://github.com/xuemoliushi/scnu-enable-seeking
+// @supportURL    https://github.com/xuemoliushi/scnu-enable-seeking/issues
+// @downloadURL   https://raw.githubusercontent.com/xuemoliushi/scnu-enable-seeking/main/scnu-enable-seeking.user.js
+// @updateURL     https://raw.githubusercontent.com/xuemoliushi/scnu-enable-seeking/main/scnu-enable-seeking.user.js
 // @match        *://*/mod/fsresource/*
-// @match        *://*/mod/resource/view.php*
-// @match        *://*/mod/url/view.php*
-// @match        *://*/mod/video/view.php*
-// @match        *://*/mod/vod/view.php*
-// @match        *://*/mod/panopto/view.php*
+// @match        *://*/mod/*/view.php*
+// @match        *://*/course/view.php*
 // @grant        none
 // @run-at       document-idle
 // ==/UserScript==
@@ -66,15 +62,18 @@
     autoNextDirectorySource: null, autoNextInlineItemsSkipped: 0,
   };
   let video = null, installed = false, dragging = false;
+  const VERSION = '1.6.0';
   const host = document.createElement('div');
-  host.id = 'scnu-video-controls-v15';
+  host.id = 'scnu-video-controls-v16';
   host.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647';
   const root = host.attachShadow({mode:'open'});
   root.innerHTML = `<style>
     section{width:300px;max-width:calc(100vw - 32px);max-height:80vh;overflow:auto;padding:14px;background:#fff;color:#17212b;border:1px solid #ccd5df;border-radius:10px;box-shadow:0 4px 24px #0002;font:14px/1.6 system-ui,sans-serif}
     input[type=range]{width:100%}label{display:block;margin-top:8px}small{color:#526272}select{margin-left:8px}p{margin:8px 0;overflow-wrap:anywhere}
     textarea{width:100%;height:130px;box-sizing:border-box}button{margin-top:6px}
-    </style><section><strong id="panelTitle" title="按住这里可拖动面板，避免挡住播放器按钮">视频控制 · 1.5.0 ⠿</strong>
+    #badge{display:flex;align-items:center;gap:6px;max-width:calc(100vw - 32px);padding:8px 12px;border:1px solid #ccd5df;border-radius:999px;background:#fff;color:#17212b;box-shadow:0 4px 16px #0003;font:13px/1.4 system-ui,sans-serif;cursor:pointer}
+    #badge[hidden]{display:none}
+    </style><section id="panel"><strong id="panelTitle" title="按住这里可拖动面板，避免挡住播放器按钮">视频控制 · 1.6.0 ⠿</strong>
     <p id="status" role="status">等待原播放器加载……</p>
     <small id="env">环境检查中……</small>
     <input id="seek" type="range" min="0" max="1" step="0.1" value="0" aria-label="视频进度" disabled>
@@ -94,7 +93,8 @@
     <p id="message" role="status"></p>
     <small id="diagnostic">等待计时与上报诊断……</small><br>
     <button id="report" type="button">生成脱敏诊断</button>
-    <textarea id="reportText" aria-label="脱敏诊断报告" readonly hidden></textarea></section>`;
+    <textarea id="reportText" aria-label="脱敏诊断报告" readonly hidden></textarea></section>
+    <button id="badge" type="button" hidden title="脚本已在这个页面运行。点开查看原因">🎬 视频助手 ${VERSION} · 本页没找到视频</button>`;
   (document.body || document.documentElement).appendChild(host);
   const el = id => root.getElementById(id);
   el('confirmation').checked = confirmationRestorePending;
@@ -120,6 +120,19 @@
   })();
   const clock = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
   const message = text => { el('message').textContent = text; };
+  // 这页没视频时收成小胶囊：既能证明"脚本已经在这个页面跑起来了"，又不挡页面。
+  let noVideoSince = Date.now(), badgeOpened = false;
+  el('badge').addEventListener('click', () => { badgeOpened = true; update(); });
+  function applyView(hasVideo) {
+    if (hasVideo) { noVideoSince = 0; badgeOpened = false; }
+    else if (!noVideoSince) noVideoSince = Date.now();
+    // 播放器还在加载时先显示面板（里面是"等待加载"），2 秒后仍无视频才收成胶囊。
+    const settled = hasVideo || Date.now() - noVideoSince > 2000;
+    const showBadge = settled && !hasVideo && !badgeOpened;
+    el('panel').hidden = showBadge;
+    el('badge').hidden = !showBadge;
+    if (showBadge) el('badge').textContent = `🎬 视频助手 ${VERSION} · 本页没找到视频`;
+  }
 
   function finite(value) {
     if (value === null || value === undefined || value === '') return null;
@@ -293,7 +306,7 @@
     readPageRecords();
     el('reportText').hidden = false;
     el('reportText').value = JSON.stringify({
-      version: '1.5.0', flags: { ...flags },
+      version: VERSION, flags: { ...flags },
       video: video ? { currentTime: finite(video.currentTime), playbackRate: finite(video.playbackRate),
         paused: video.paused, readyState: video.readyState, networkState: video.networkState,
         duration: finite(video.duration), ended: video.ended, seeking: video.seeking,
@@ -857,6 +870,7 @@
     for (const name of ['seek','rate']) el(name).disabled = !ready;
     for (const name of ['timing','confirmation']) el(name).disabled = !ready || !played.has(video);
     el('env').textContent = `页面上下文：${typeof TCPlayerWrapper === 'undefined' ? '拿不到播放器类（可能被隔离世界/站点改版）' : '正常'} · 视频元素：${video ? (video.id || '<video>') : '未找到'} · 计时步长：${timerTickMs}ms`;
+    applyView(Boolean(video));
     if (!video) {
       el('status').textContent = '未发现视频元素：请确认这门课用的是页面内播放器；若视频在其它课程模块或内嵌框架里，本面板不会生效。';
       return;
