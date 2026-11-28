@@ -3,6 +3,9 @@
 给 Moodle + TCPlayer 视频页加一个独立小面板：**拖动进度**、**调倍速**、**播完自动下一个**、**意外暂停自动恢复**，并在面板里显示网站自己的计时与上报情况。
 
 - 安装地址（点开油猴会弹安装页）：<https://raw.githubusercontent.com/xuemoliushi/-/main/scnu-enable-seeking.user.js>
+- 国内网络打不开上面的地址时，用镜像（内容相同，同样会弹安装页）：
+  - <https://cdn.jsdelivr.net/gh/xuemoliushi/-@main/scnu-enable-seeking.user.js>
+  - <https://fastly.jsdelivr.net/gh/xuemoliushi/-@main/scnu-enable-seeking.user.js>
 - 当前版本：**1.5.0**
 - 适用：Tampermonkey（推荐）/ Violentmonkey
 
@@ -11,6 +14,7 @@
 1. 浏览器先装 **Tampermonkey**。
    Chrome / Edge 需要在扩展详情页打开 **开发者模式**，否则油猴里的脚本不会运行。
 2. 点上面「安装地址」，油猴弹出安装页 → 点「安装」。
+   （地址打不开就换成镜像里的任意一条，效果一样。）
 3. 打开任意课程视频页并刷新，右下角会出现 **「视频控制 · 1.5.0」** 面板。
    面板标题按住可以拖动，别让它挡住播放器按钮。
 
